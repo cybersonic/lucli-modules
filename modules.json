@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "description": "LuCLI Module Registry - Central repository for LuCLI modules",
+  "modules": [
+    {
+      "name": "lucli-lint",
+      "version": "1.0.0",
+      "description": "A linter for lucli",
+      "author": "Mark Drew",
+      "tags": ["lint", "lucli"],
+      "repository": {
+        "type": "git",
+        "url": "https://github.com/cybersonic/lucli-lint.git"
+      },
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    },
+    {
+      "name": "hello-world",
+      "version": "1.0.0",
+      "description": "An exmple module that prints 'Hello, World!'",
+      "author": "Jane Doe",
+      "tags": ["security", "lucli"],
+      "repository": {
+        "type": "git",
+        "url": "https://github.com/cybersonic/lucli-hello-world.git"
+      },
+      "created_at": "2025-01-02T00:00:00Z",
+      "updated_at": "2025-01-02T00:00:00Z"
+    }
+    
+  ]
+}
