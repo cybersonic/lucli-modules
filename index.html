@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuCLI Module Registry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+            --border-hover: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1.5rem 0;
+        }
+
+        [data-theme="dark"] .header {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.25rem;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0 3rem;
+            text-align: center;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+                linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Search Section */
+        .search-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-button {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-button:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-tertiary);
+        }
+
+        .filter-button.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .submit-module-btn {
+            padding: 0.6rem 1.2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .submit-module-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Results Section */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-count {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .sort-control {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .sort-control label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .sort-control select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Module Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .module-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .module-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .module-version {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .module-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+            line-height: 1.6;
+        }
+
+        .module-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .module-author {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .module-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .install-section {
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .install-label {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .install-command {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-primary);
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        .install-command-text {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .copy-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .copy-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .copy-button.copied {
+            background: var(--secondary-color);
+        }
+
+        .module-links {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .module-link {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            background: var(--bg-tertiary);
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .module-link:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 0;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .search-input {
+                max-width: 100%;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-right {
+                gap: 1rem;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">
+                    <div class="logo-icon">🧩</div>
+                    <span>LuCLI Modules</span>
+                </a>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero-title">Module Registry</h1>
+                <p class="hero-subtitle">Discover and install powerful modules to extend LuCLI functionality</p>
+            </div>
+        </section>
+
+        <!-- Search & Filter Section -->
+        <section style="padding: 2rem 0;">
+            <div class="container">
+                <div class="search-section">
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="searchInput" 
+                        placeholder="Search modules by name or description..."
+                        aria-label="Search modules"
+                    >
+                </div>
+
+                <div style="text-align: center; margin-bottom: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <div class="filter-group" id="filterButtons">
+                        <button class="filter-button active" data-filter="all">All Modules</button>
+                    </div>
+                    <a href="https://github.com/cybersonic/lucli-modules/issues/new?template=add_module.md&title=Add%20new%20module:%20" target="_blank" class="submit-module-btn">+ Submit Module</a>
+                </div>
+
+                <div class="results-header">
+                    <div class="results-count">
+                        <span id="resultCount">0</span> module(s) found
+                    </div>
+                    <div class="sort-control">
+                        <label for="sortSelect">Sort by:</label>
+                        <select id="sortSelect">
+                            <option value="name">Name</option>
+                            <option value="updated">Recently Updated</option>
+                            <option value="created">Recently Created</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modules Grid -->
+        <section style="padding: 2rem 0; flex: 1;">
+            <div class="container">
+                <div id="loadingState" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 1rem;">Loading modules...</p>
+                </div>
+                <div class="modules-grid" id="modulesGrid"></div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">🔍</div>
+                    <div class="empty-state-title">No modules found</div>
+                    <p>Try adjusting your search or filters</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p><strong>LuCLI Module Registry</strong> - Extend your workflow with community modules</p>
+                <div class="footer-links">
+                    <a href="https://github.com/cybersonic/LuCLI" class="footer-link" target="_blank">LuCLI GitHub</a>
+                    <a href="https://github.com/cybersonic/lucli-modules" class="footer-link" target="_blank">Registry GitHub</a>
+                    <a href="README.md" class="footer-link">Documentation</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let allModules = [];
+        let filteredModules = [];
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadModules();
+        });
+
+        // Load modules from modules.json
+        async function loadModules() {
+            const loadingState = document.getElementById('loadingState');
+            loadingState.style.display = 'block';
+
+            try {
+                const response = await fetch('modules.json');
+                const data = await response.json();
+                allModules = data.modules || [];
+                
+                // Extract unique tags for filters
+                const tags = new Set();
+                allModules.forEach(module => {
+                    if (module.tags && Array.isArray(module.tags)) {
+                        module.tags.forEach(tag => tags.add(tag));
+                    }
+                });
+
+                // Populate filter buttons
+                populateFilters(Array.from(tags).sort());
+                
+                loadingState.style.display = 'none';
+                renderModules(allModules);
+            } catch (error) {
+                console.error('Error loading modules:', error);
+                loadingState.innerHTML = '<div style="color: var(--accent-color);">⚠️ Error loading modules</div>';
+            }
+        }
+
+        // Populate filter buttons
+        function populateFilters(tags) {
+            const filterButtons = document.getElementById('filterButtons');
+            filterButtons.innerHTML = '<button class="filter-button active" data-filter="all">All Modules</button>';
+            
+            tags.forEach(tag => {
+                const button = document.createElement('button');
+                button.className = 'filter-button';
+                button.dataset.filter = tag;
+                button.textContent = tag.charAt(0).toUpperCase() + tag.slice(1);
+                button.onclick = () => filterByTag(tag);
+                filterButtons.appendChild(button);
+            });
+
+            // Add filter button event listeners
+            document.querySelectorAll('[data-filter="all"]').forEach(btn => {
+                btn.onclick = () => filterByTag('all');
+            });
+        }
+
+        // Filter by tag
+        function filterByTag(tag) {
+            currentFilter = tag;
+            
+            // Update active button
+            document.querySelectorAll('.filter-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${tag}"]`).classList.add('active');
+
+            // Filter modules
+            if (tag === 'all') {
+                filteredModules = allModules;
+            } else {
+                filteredModules = allModules.filter(module => 
+                    module.tags && module.tags.includes(tag)
+                );
+            }
+
+            // Apply search if any
+            const searchTerm = document.getElementById('searchInput').value;
+            if (searchTerm) {
+                filteredModules = filteredModules.filter(module =>
+                    module.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    module.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    module.author.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            sortModules();
+            renderModules(filteredModules);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (currentFilter === 'all') {
+                filteredModules = allModules;
+            } else {
+                filteredModules = allModules.filter(module => 
+                    module.tags && module.tags.includes(currentFilter)
+                );
+            }
+
+            if (searchTerm) {
+                filteredModules = filteredModules.filter(module =>
+                    module.name.toLowerCase().includes(searchTerm) ||
+                    module.description.toLowerCase().includes(searchTerm) ||
+                    module.author.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            sortModules();
+            renderModules(filteredModules);
+        });
+
+        // Sort functionality
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            sortModules();
+            renderModules(filteredModules);
+        });
+
+        // Sort modules
+        function sortModules() {
+            const sortValue = document.getElementById('sortSelect').value;
+            
+            filteredModules.sort((a, b) => {
+                if (sortValue === 'name') {
+                    return a.name.localeCompare(b.name);
+                } else if (sortValue === 'updated') {
+                    return new Date(b.updated_at) - new Date(a.updated_at);
+                } else if (sortValue === 'created') {
+                    return new Date(b.created_at) - new Date(a.created_at);
+                }
+                return 0;
+            });
+        }
+
+        // Render modules
+        function renderModules(modules) {
+            const grid = document.getElementById('modulesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultCount = document.getElementById('resultCount');
+
+            resultCount.textContent = modules.length;
+
+            if (modules.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            grid.innerHTML = modules.map(module => createModuleCard(module)).join('');
+
+            // Add copy button listeners
+            document.querySelectorAll('.copy-button').forEach(btn => {
+                btn.addEventListener('click', (e) => copyToClipboard(e, btn));
+            });
+        }
+
+        // Create module card HTML
+        function createModuleCard(module) {
+            const command = `lucli install module=${module.name}`;
+            const tagsHtml = module.tags && module.tags.length > 0 
+                ? module.tags.map(tag => `<span class="tag">${tag}</span>`).join('')
+                : '';
+
+            return `
+                <div class="module-card">
+                    <div class="module-header">
+                        <h3 class="module-name">${escapeHtml(module.name)}</h3>
+                        <span class="module-version">${escapeHtml(module.version)}</span>
+                    </div>
+                    <p class="module-description">${escapeHtml(module.description)}</p>
+                    
+                    ${tagsHtml ? `<div class="module-tags">${tagsHtml}</div>` : ''}
+                    
+                    <div class="module-meta">
+                        <span class="module-author">By ${escapeHtml(module.author)}</span>
+                    </div>
+
+                    <div class="install-section">
+                        <span class="install-label">Installation</span>
+                        <div class="install-command">
+                            <span class="install-command-text">${escapeHtml(command)}</span>
+                            <button class="copy-button" data-command="${escapeHtml(command)}" title="Copy command">📋 Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="module-links">
+                        <a href="${escapeHtml(module.repository.url)}" target="_blank" class="module-link">GitHub</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(e, btn) {
+            e.preventDefault();
+            const command = btn.dataset.command;
+            
+            navigator.clipboard.writeText(command).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            const toggleBtn = document.querySelector('.theme-toggle');
+            
+            html.setAttribute('data-theme', newTheme);
+            toggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const html = document.documentElement;
+            const toggleBtn = document.querySelector('.theme-toggle');
+            
+            html.setAttribute('data-theme', savedTheme);
+            toggleBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>
